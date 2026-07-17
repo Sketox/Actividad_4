@@ -1,0 +1,16 @@
+=== kubectl get pods ===
+NAME                            READY   STATUS    RESTARTS      AGE
+balanceo-app-597bc76778-ctsqk   1/1     Running   0             2m59s
+balanceo-app-597bc76778-gc72b   1/1     Running   1 (32s ago)   2m59s
+balanceo-app-597bc76778-z5x6m   1/1     Running   0             3m
+mongo-5c8dfd89bd-c4dpt          1/1     Running   0             3m3s
+
+=== kubectl get svc ===
+NAME               TYPE           CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+balanceo-app-svc   LoadBalancer   10.107.227.230   <pending>     8080:31768/TCP   3m
+kubernetes         ClusterIP      10.96.0.1        <none>        443/TCP          5m52s
+mongo              ClusterIP      10.99.118.237    <none>        27017/TCP        3m3s
+
+=== kubectl get hpa (TARGETS real, no <unknown>) ===
+NAME               REFERENCE                 TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 3%/50%   2         6         3          2m58s

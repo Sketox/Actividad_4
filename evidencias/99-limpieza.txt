@@ -1,0 +1,31 @@
+=== kubectl delete -f hpa-modificado.yaml ===
+horizontalpodautoscaler.autoscaling "balanceo-app-hpa" deleted
+
+=== kubectl delete -f app-deployment.yaml ===
+deployment.apps "balanceo-app" deleted
+service "balanceo-app-svc" deleted
+
+=== kubectl delete -f mongo-deployment.yaml ===
+deployment.apps "mongo" deleted
+service "mongo" deleted
+
+=== kubectl get all (debe quedar solo el service kubernetes) ===
+NAME                                READY   STATUS        RESTARTS      AGE
+pod/balanceo-app-597bc76778-gc72b   1/1     Terminating   1 (21m ago)   23m
+pod/mongo-5c8dfd89bd-c4dpt          1/1     Terminating   0             23m
+
+NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   26m
+
+=== minikube stop -p balanceo ===
+✋  Stopping node "balanceo"  ...
+🛑  Powering off "balanceo" via SSH ...
+🛑  1 node stopped.
+
+=== minikube profile list (ambos perfiles detenidos, ninguno borrado) ===
+|----------|-----------|---------|--------------|------|---------|---------|-------|----------------|--------------------|
+| Profile  | VM Driver | Runtime |      IP      | Port | Version | Status  | Nodes | Active Profile | Active Kubecontext |
+|----------|-----------|---------|--------------|------|---------|---------|-------|----------------|--------------------|
+| balanceo | docker    | docker  | 192.168.58.2 | 8443 | v1.33.1 | Stopped |     1 |                |                    |
+| minikube | docker    | docker  | 192.168.49.2 | 8443 | v1.33.1 | Stopped |     1 | *              |                    |
+|----------|-----------|---------|--------------|------|---------|---------|-------|----------------|--------------------|

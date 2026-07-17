@@ -1,0 +1,53 @@
+=== Pod elegido para borrar: balanceo-app-597bc76778-ctsqk ===
+Borrado lanzado a las 19:26:11 ; el comando delete retorno a las 19:26:45
+
+=== Salida de: kubectl get pods -w  (terminal 2, en paralelo al delete) ===
+NAME                            READY   STATUS    RESTARTS      AGE
+balanceo-app-597bc76778-ctsqk   1/1     Running   0             3m44s
+balanceo-app-597bc76778-gc72b   1/1     Running   1 (77s ago)   3m44s
+balanceo-app-597bc76778-z5x6m   1/1     Running   0             3m45s
+mongo-5c8dfd89bd-c4dpt          1/1     Running   0             3m48s
+balanceo-app-597bc76778-ctsqk   1/1     Terminating   0             3m50s
+balanceo-app-597bc76778-vmqd9   0/1     Pending       0             0s
+balanceo-app-597bc76778-vmqd9   0/1     Pending       0             0s
+balanceo-app-597bc76778-vmqd9   0/1     ContainerCreating   0             0s
+balanceo-app-597bc76778-vmqd9   0/1     Running             0             9s
+balanceo-app-597bc76778-vmqd9   1/1     Running             0             15s
+balanceo-app-597bc76778-ctsqk   0/1     Error               0             4m22s
+balanceo-app-597bc76778-ctsqk   0/1     Error               0             4m23s
+balanceo-app-597bc76778-ctsqk   0/1     Error               0             4m23s
+balanceo-app-597bc76778-ctsqk   0/1     Error               0             4m23s
+
+=== kubectl get pods (estado final) ===
+NAME                            READY   STATUS    RESTARTS        AGE
+balanceo-app-597bc76778-gc72b   1/1     Running   1 (2m19s ago)   4m46s
+balanceo-app-597bc76778-vmqd9   1/1     Running   0               55s
+balanceo-app-597bc76778-z5x6m   1/1     Running   0               4m47s
+mongo-5c8dfd89bd-c4dpt          1/1     Running   0               4m50s
+
+=== Quien recreo el pod: kubectl get events --sort-by=.lastTimestamp | grep -i balanceo-app ===
+3m10s       Warning   Unhealthy                      pod/balanceo-app-597bc76778-gc72b          Liveness probe failed: Get "http://10.244.0.7:5000/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+3m9s        Warning   Unhealthy                      pod/balanceo-app-597bc76778-gc72b          Readiness probe failed: Get "http://10.244.0.7:5000/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2m19s       Normal    Pulled                         pod/balanceo-app-597bc76778-gc72b          Container image "amesitos/balanceo-app:v4" already present on machine
+2m18s       Warning   Unhealthy                      pod/balanceo-app-597bc76778-gc72b          Readiness probe failed: Get "http://10.244.0.7:5000/health": dial tcp 10.244.0.7:5000: connect: connection refused
+2m18s       Normal    Started                        pod/balanceo-app-597bc76778-gc72b          Started container balanceo-app
+2m18s       Normal    Created                        pod/balanceo-app-597bc76778-gc72b          Created container: balanceo-app
+56s         Normal    Killing                        pod/balanceo-app-597bc76778-ctsqk          Stopping container balanceo-app
+55s         Normal    Scheduled                      pod/balanceo-app-597bc76778-vmqd9          Successfully assigned default/balanceo-app-597bc76778-vmqd9 to balanceo
+55s         Normal    SuccessfulCreate               replicaset/balanceo-app-597bc76778         Created pod: balanceo-app-597bc76778-vmqd9
+54s         Normal    Pulled                         pod/balanceo-app-597bc76778-vmqd9          Container image "amesitos/balanceo-app:v4" already present on machine
+50s         Normal    Created                        pod/balanceo-app-597bc76778-vmqd9          Created container: balanceo-app
+47s         Normal    Started                        pod/balanceo-app-597bc76778-vmqd9          Started container balanceo-app
+
+=== kubectl get rs (el ReplicaSet gestiona las replicas) ===
+NAME                      DESIRED   CURRENT   READY   AGE
+balanceo-app-597bc76778   3         3         3       4m48s
+mongo-5c8dfd89bd          1         1         1       4m51s
+
+=== kubectl describe deployment balanceo-app | grep -A3 NewReplicaSet ===
+Replicas:               3 desired | 3 updated | 3 total | 3 available | 0 unavailable
+NewReplicaSet:   balanceo-app-597bc76778 (3/3 replicas created)
+
+=== readinessProbe / livenessProbe efectivas en el pod nuevo ===
+{"failureThreshold":3,"httpGet":{"path":"/health","port":5000,"scheme":"HTTP"},"initialDelaySeconds":5,"periodSeconds":5,"successThreshold":1,"timeoutSeconds":1}
+{"failureThreshold":3,"httpGet":{"path":"/health","port":5000,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1}

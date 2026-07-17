@@ -1,0 +1,41 @@
+=== Cronologia real de la Actividad 4 ===
+  Aplicado hpa-modificado.yaml : ~19:36:0x  (minReplicas 1, maxReplicas 4, target 30%)
+  Bajo a 1 replica (min nuevo) : ~19:36:5x  (CPU al 2%, ya sin carga)
+  Carga iniciada (6 clientes)  : ~19:36:5x
+  Escalo 1 -> 4 replicas       : 19:37:42   (de un solo salto, tope alcanzado)
+  Carga detenida               : 19:38:04
+  Bajo a 1 replica de nuevo    : ~19:45:1x
+
+=== Terminal 2: kubectl get hpa -w  (salida completa, sin editar) ===
+NAME               REFERENCE                 TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/30%   1         4         2          13m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/30%   1         4         2          13m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/30%   1         4         1          14m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 243%/30%   1         4         1          14m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 243%/30%   1         4         4          15m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 221%/30%   1         4         4          16m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/30%     1         4         4          17m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/30%     1         4         4          22m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/30%     1         4         1          22m
+
+=== kubectl get hpa (estado final) ===
+NAME               REFERENCE                 TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/30%   1         4         1          22m
+
+=== ScalingLimited capturado mientras estaba topado en 4 con CPU al 243% ===
+  resource cpu on pods  (as a percentage of request):  243% (243m) / 30%
+Min replicas:                                          1
+Max replicas:                                          4
+Deployment pods:                                       4 current / 4 desired
+  ScalingLimited  True    TooManyReplicas      the desired replica count is more than the maximum replica count
+
+=== Todos los eventos SuccessfulRescale del HPA (actividades 3 y 4) ===
+  Normal   SuccessfulRescale             17m                 horizontal-pod-autoscaler  New size: 6; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             10m                 horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+  Normal   SuccessfulRescale             8m1s                horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             56s (x2 over 9m4s)  horizontal-pod-autoscaler  New size: 1; reason: All metrics below target
+
+=== kubectl get pods (estado final, ya con 1 sola replica de la app) ===
+NAME                            READY   STATUS    RESTARTS      AGE
+balanceo-app-597bc76778-gc72b   1/1     Running   1 (20m ago)   23m
+mongo-5c8dfd89bd-c4dpt          1/1     Running   0             23m

@@ -1,0 +1,43 @@
+=== URL expuesta por: minikube service balanceo-app-svc -p balanceo --url ===
+http://127.0.0.1:57560
+
+=== for ($i=1; $i -le 10; $i++) { Invoke-RestMethod http://127.0.0.1:57560/ } ===
+peticiones_totales : 2
+pod                : balanceo-app-597bc76778-gc72b
+peticiones_totales : 3
+pod                : balanceo-app-597bc76778-z5x6m
+peticiones_totales : 4
+pod                : balanceo-app-597bc76778-z5x6m
+peticiones_totales : 5
+pod                : balanceo-app-597bc76778-z5x6m
+peticiones_totales : 6
+pod                : balanceo-app-597bc76778-z5x6m
+peticiones_totales : 7
+pod                : balanceo-app-597bc76778-ctsqk
+peticiones_totales : 8
+pod                : balanceo-app-597bc76778-z5x6m
+peticiones_totales : 9
+pod                : balanceo-app-597bc76778-z5x6m
+peticiones_totales : 10
+pod                : balanceo-app-597bc76778-ctsqk
+peticiones_totales : 11
+pod                : balanceo-app-597bc76778-z5x6m
+
+=== Solo el campo pod: for ($i=1; $i -le 10; $i++) { (Invoke-RestMethod http://127.0.0.1:57560/).pod } ===
+balanceo-app-597bc76778-gc72b
+balanceo-app-597bc76778-ctsqk
+balanceo-app-597bc76778-z5x6m
+balanceo-app-597bc76778-z5x6m
+balanceo-app-597bc76778-z5x6m
+balanceo-app-597bc76778-ctsqk
+balanceo-app-597bc76778-ctsqk
+balanceo-app-597bc76778-gc72b
+balanceo-app-597bc76778-z5x6m
+balanceo-app-597bc76778-z5x6m
+
+=== Pods distintos que respondieron (agrupado) ===
+Count Name
+----- ----
+    5 balanceo-app-597bc76778-ctsqk
+   10 balanceo-app-597bc76778-gc72b
+    5 balanceo-app-597bc76778-z5x6m

@@ -1,0 +1,46 @@
+=== diff hpa.yaml vs hpa-modificado.yaml ===
+1,18c1,18
+< apiVersion: autoscaling/v2
+< kind: HorizontalPodAutoscaler
+< metadata:
+<   name: balanceo-app-hpa
+< spec:
+<   scaleTargetRef:
+<     apiVersion: apps/v1
+<     kind: Deployment
+<     name: balanceo-app
+<   minReplicas: 2
+<   maxReplicas: 6
+<   metrics:
+<   - type: Resource
+<     resource:
+<       name: cpu
+<       target:
+<         type: Utilization
+<         averageUtilization: 50
+---
+> apiVersion: autoscaling/v2
+> kind: HorizontalPodAutoscaler
+> metadata:
+>   name: balanceo-app-hpa
+> spec:
+>   scaleTargetRef:
+>     apiVersion: apps/v1
+>     kind: Deployment
+>     name: balanceo-app
+>   minReplicas: 1      # antes era 2
+>   maxReplicas: 4      # antes era 6
+>   metrics:
+>   - type: Resource
+>     resource:
+>       name: cpu
+>       target:
+>         type: Utilization
+>         averageUtilization: 30  # antes era 50
+
+=== kubectl apply -f hpa-modificado.yaml ===
+horizontalpodautoscaler.autoscaling/balanceo-app-hpa configured
+
+=== kubectl get hpa (nuevos MINPODS=1 MAXPODS=4 y target 30%) ===
+NAME               REFERENCE                 TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/30%   1         4         2          13m

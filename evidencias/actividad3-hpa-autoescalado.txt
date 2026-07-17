@@ -1,0 +1,55 @@
+=== Terminal 1 (carga): 6 bucles paralelos de  curl -s -o /dev/null http://127.0.0.1:57560/stress
+    Carga iniciada  : 19:27:0x aprox
+    Carga detenida  : 19:28:45
+    Bajo a 2 replicas: ~19:35:20 (aprox 6m30s despues de detener la carga)
+
+=== Terminal 2: kubectl get hpa -w  (salida completa, sin editar) ===
+NAME               REFERENCE                 TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 3%/50%   2         6         3          5m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 93%/50%   2         6         3          5m33s
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 93%/50%   2         6         6          5m48s
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 145%/50%   2         6         6          6m35s
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/50%     2         6         6          7m38s
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/50%     2         6         6          12m
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/50%     2         6         2          12m
+
+=== kubectl get hpa (estado final tras el scale-down) ===
+NAME               REFERENCE                 TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+balanceo-app-hpa   Deployment/balanceo-app   cpu: 2%/50%   2         6         2          13m
+
+=== kubectl get pods (tras el scale-down) ===
+NAME                            READY   STATUS    RESTARTS      AGE
+balanceo-app-597bc76778-gc72b   1/1     Running   1 (11m ago)   13m
+balanceo-app-597bc76778-z5x6m   1/1     Running   0             13m
+mongo-5c8dfd89bd-c4dpt          1/1     Running   0             13m
+
+=== kubectl describe hpa balanceo-app-hpa (eventos reales) ===
+CreationTimestamp:                                     Thu, 16 Jul 2026 19:22:23 -0500
+Reference:                                             Deployment/balanceo-app
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  2% (2m) / 50%
+Min replicas:                                          2
+Max replicas:                                          6
+Deployment pods:                                       2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+Events:
+  Type     Reason                        Age                From                       Message
+  ----     ------                        ----               ----                       -------
+  Warning  FailedGetResourceMetric       13m                horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  13m                horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedGetResourceMetric       12m (x3 over 13m)  horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  12m (x3 over 13m)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             8m1s               horizontal-pod-autoscaler  New size: 6; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             58s                horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+
+=== kubectl top pods DURANTE la carga (capturado con 6 replicas activas) ===
+NAME                            CPU(cores)   MEMORY(bytes)
+balanceo-app-597bc76778-gc72b   58m          36Mi
+balanceo-app-597bc76778-vmqd9   102m         30Mi
+balanceo-app-597bc76778-z5x6m   119m         33Mi
+(nota: 'kubectl top' solo alcanzo a listar 3 de los 6 pods; los 3 nuevos aun no tenian muestras)

@@ -1,0 +1,14 @@
+=== kubectl get nodes ===
+NAME       STATUS   ROLES           AGE     VERSION
+balanceo   Ready    control-plane   2m56s   v1.33.1
+
+=== kubectl apply -f mongo-deployment.yaml ===
+deployment.apps/mongo created
+service/mongo created
+
+=== kubectl apply -f app-deployment.yaml ===
+deployment.apps/balanceo-app created
+service/balanceo-app-svc created
+
+=== kubectl apply -f hpa.yaml ===
+horizontalpodautoscaler.autoscaling/balanceo-app-hpa created
